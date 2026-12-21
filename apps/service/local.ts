@@ -1,10 +1,11 @@
+import {panelAssets} from './panel-assets.ts'
 import {repoPolicy} from './code-projects.ts'
 import {runLocalVisual} from '../../agent/visual-local-p02.mjs'
 import {fileAPI} from './project-files.ts'
 import {journal,transitions} from './journal.ts'
 import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, readFileSync, existsSync, readdirSync, writeFileSync, renameSync, lstatSync } from 'node:fs'
+import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync, lstatSync } from 'node:fs'
 import { loadEnvFile } from 'node:process'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
@@ -28,16 +29,6 @@ export function sqlite(path = ':memory:') {
     }
   }
 }
-function assets() {
-  const dir = new URL('../panel/', import.meta.url)
-  const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8'}
-  const allowed = new Set(readdirSync(dir).filter(name => /\.(html|js|css)$/.test(name)))
-  return {fetch(request) {
-    const name = new URL(request.url).pathname.slice(1) || 'index.html'
-    if (!allowed.has(name)) return new Response('PÃ¡gina no encontrada', {status: 404})
-    return new Response(readFileSync(new URL(name, dir)), {headers: {'Content-Type': types[name.slice(name.lastIndexOf('.'))]}})
-  }}
-}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let integrationSettings,repoSettings,runtimeEnv
   if (existsSync('.env')) loadEnvFile('.env')
@@ -47,7 +38,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const profile=JSON.parse(readFileSync(profilePath,'utf8'))
     const tokens=[profile.owner,profile.agent]
     if(tokens.some(token=>typeof token!=='string'||!/^[0-9a-f]{64}$/.test(token))||tokens[0]===tokens[1])
-      throw new Error('Perfil operativo invÃ¡lido.')
+      throw new Error('Perfil operativo inválido.')
     Object.assign(process.env,{CLARA_CORE_ONLY:'1',CLARA_STRICT_APPROVALS:'1',CLARA_GPU_COORDINATION:'1',
       CLARA_OWNER_TOKEN:profile.owner,CLARA_AGENT_TOKEN:profile.agent})
     // Existing values never activate an integration by themselves.
@@ -59,9 +50,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const readChoices=()=>{
       if(!existsSync(choicesPath))return {version:1}
       const info=lstatSync(choicesPath)
-      if(!info.isFile()||info.isSymbolicLink()||info.size>8192)throw new Error('ConfiguraciÃ³n indirecta o invÃ¡lida.')
+      if(!info.isFile()||info.isSymbolicLink()||info.size>8192)throw new Error('Configuración indirecta o inválida.')
       const value=JSON.parse(readFileSync(choicesPath,'utf8').replace(/^\uFEFF/,''))
-      if(value.version!==1)throw new Error('VersiÃ³n de configuraciÃ³n invÃ¡lida.')
+      if(value.version!==1)throw new Error('Versión de configuración inválida.')
       return value
     }
     const required={telegram:['CLARA_TELEGRAM_TOKEN','CLARA_TELEGRAM_USER','CLARA_TELEGRAM_CHAT'],calendar:['CLARA_P02_CALENDARS','CLARA_GOOGLE_CLIENT_ID','CLARA_GOOGLE_CLIENT_SECRET','CLARA_GOOGLE_REFRESH_TOKEN'],mail:['CLARA_P02_MAIL_ACCOUNTS','CLARA_P02_MAIL_PERMISSIONS'],research:['CLARA_P02_RESEARCH_HOSTS'],ocr:[],visual:['CLARA_P02_VISUAL_APPS'],voice:['CLARA_P02_WHISPER_MODEL','CLARA_P02_FFMPEG'],telegramFiles:[],privateCalendarDirect:[],creative:['CLARA_P02_FFMPEG'],dailyBriefing:[]}
@@ -80,10 +71,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const available=Object.fromEntries(choicesKeys.map(key=>[key,required[key].every(name=>Boolean(previous[name]))]))
       if(method==='GET')return {available,active:{calendar:runtimeEnv?.CLARA_P02_CALENDAR==='1',privateCalendarDirect:runtimeEnv?.CLARA_P02_TG_CALENDAR_DIRECT==='1',telegram:runtimeEnv?.CLARA_P02_TELEGRAM==='1'},selected:Object.fromEntries(choicesKeys.map(key=>[key,current[key]===true]))}
       if(!body||Object.keys(body).some(key=>!choicesKeys.includes(key)||typeof body[key]!=='boolean')||choicesKeys.some(key=>body[key]===true&&!available[key]))
-        throw Object.assign(new Error('RevisÃ¡ los componentes y credenciales locales requeridos.'),{status:400})
+        throw Object.assign(new Error('Revisá los componentes y credenciales locales requeridos.'),{status:400})
       const next={...current,...body,version:1}
       if(next.privateCalendarDirect&&(!next.calendar||!next.telegram)||next.voice&&!next.telegram||next.telegramFiles&&!next.telegram||next.dailyBriefing&&!next.telegram)
-        throw Object.assign(new Error('ActivÃ¡ primero la integraciÃ³n de base.'),{status:400})
+        throw Object.assign(new Error('Activá primero la integración de base.'),{status:400})
       const temp=choicesPath+'.'+randomUUID()+'.tmp'
       writeFileSync(temp,JSON.stringify(next,null,2),{flag:'wx',encoding:'utf8'})
       renameSync(temp,choicesPath)
@@ -96,19 +87,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.env.CLARA_P02_FILES='1'
     repoSettings=(project,method,body)=>{
       const location='.dev/pedido02-codigo.json'
-      if(existsSync(location)){const info=lstatSync(location);if(!info.isFile()||info.isSymbolicLink()||info.size>131072)throw new Error('Registro de repositorios invÃ¡lido.')}
+      if(existsSync(location)){const info=lstatSync(location);if(!info.isFile()||info.isSymbolicLink()||info.size>131072)throw new Error('Registro de repositorios inválido.')}
       const config=existsSync(location)?JSON.parse(readFileSync(location,'utf8').replace(/^\uFEFF/,'')):{cache:'',projects:{}}
       if(method==='GET')return {cacheConfigured:Boolean(config.cache),repositories:Object.entries(config.projects[project]??{}).map(([id,row])=>({id,path:row.path,read:row.read,edit:row.edit,test:row.test}))}
-      if(!body||body.authorize!==true||typeof body.repository!=='string'||!(/^[a-z][a-z0-9-]{1,47}$/).test(body.repository))throw Object.assign(new Error('ConfirmÃ¡ el repositorio exacto.'),{status:400})
+      if(!body||body.authorize!==true||typeof body.repository!=='string'||!(/^[a-z][a-z0-9-]{1,47}$/).test(body.repository))throw Object.assign(new Error('Confirmá el repositorio exacto.'),{status:400})
       const cache=body.cache||config.cache
-      if(typeof cache!=='string'||!(/^[A-Z]:[\\/]/i).test(cache)||!existsSync(cache))throw Object.assign(new Error('ElegÃ­ el cachÃ© aislado existente.'),{status:400})
+      if(typeof cache!=='string'||!(/^[A-Z]:[\\/]/i).test(cache)||!existsSync(cache))throw Object.assign(new Error('Elegí el caché aislado existente.'),{status:400})
       const next={cache,projects:{...config.projects,[project]:{...config.projects[project]}}}
       if(body.operation==='remove')delete next.projects[project][body.repository]
       else{
         const row={path:body.path,read:body.read,edit:body.edit,test:body.test}
         next.projects[project][body.repository]=row
         repoPolicy({CODE_CONFIG:next},project,body.repository)
-        if(!existsSync(row.path)||!existsSync(row.path+'/.git'))throw Object.assign(new Error('No se encontrÃ³ el repositorio Git.'),{status:400})
+        if(!existsSync(row.path)||!existsSync(row.path+'/.git'))throw Object.assign(new Error('No se encontró el repositorio Git.'),{status:400})
       }
       const temp=location+'.'+randomUUID()+'.tmp'
       writeFileSync(temp,JSON.stringify(next,null,2),{flag:'wx',encoding:'utf8'});renameSync(temp,location)
@@ -163,7 +154,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync('.dev', {recursive: true})
   const env = {...process.env, CLARA_OWNER_TOKEN: process.env.CLARA_OWNER_TOKEN || 'clara-local',
     CLARA_AGENT_TOKEN: process.env.CLARA_AGENT_TOKEN || 'agente-local', LOCAL_SIM: '1',
-    DB: sqlite('.dev/clara.sqlite'), ASSETS: assets(), integrationSettings,repoSettings}
+    DB: sqlite('.dev/clara.sqlite'), ASSETS: panelAssets(), integrationSettings,repoSettings}
   runtimeEnv=env
   if(env.CLARA_P02_VISUAL==='1'){
     env.visualRun=async(app,steps,options)=>{

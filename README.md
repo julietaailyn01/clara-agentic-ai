@@ -8,17 +8,24 @@ Install Node.js 24 and run:
 
 ```sh
 npm ci
+npm run frontend:build
 npm run demo
 ```
 
-Open **http://127.0.0.1:8797** and enter the session token printed in the terminal. Select **Proyectos** (Projects), then Northstar Goods. A fictional memory, objective and arithmetic plan are already seeded. Send a message or inspect the plan. The demo explicitly labels its deterministic fixture responses and uses the real service, SQLite schema and project isolation. It resets when stopped and never contacts external services. Its original UI is in Spanish.
+Open **http://127.0.0.1:8797** and enter the session token printed in the terminal. Select **Workspaces**, then Northstar Goods. A fictional memory, objective and arithmetic plan are already seeded. Send a message or inspect the plan. The demo explicitly labels its deterministic fixture responses and uses the real service, SQLite schema and project isolation. It resets when stopped and never contacts external services. The new React interface supports English and Spanish, light and dark themes, and responsive navigation. Advanced adapters remain accessible through the legacy tools link in Settings.
 
 ```sh
+npm run frontend:lint
+npm run frontend:test
+npm run frontend:build
+npm run frontend:e2e
 npm run demo:smoke
 npm test
 python -m pip install -r requirements.txt
 python -B -m unittest discover -s agent
 ```
+
+![Clara demo overview](docs/images/overview.png)
 
 ## Architecture
 
@@ -56,7 +63,7 @@ Calendar, mail, research, Telegram and visual adapters have varying levels of in
 
 ## Stack
 
-Node.js 24.2.0, TypeScript via native type stripping, JavaScript ES modules, Python 3.13.2, SQLite, Playwright Core 1.65.2, Ollama 0.40.25 (historical runtime), Docker and Git. Python test dependencies and the npm lockfile are pinned. GPU and external adapter dependencies are optional and platform-specific.
+React 19, TypeScript strict mode, Vite, TanStack Query, React Router, Zod, Lucide, Vitest, Testing Library, Playwright and axe-core. The existing backend uses Node.js 24.2.0, native TypeScript, Python 3.13.2, SQLite, Ollama 0.40.25 (historical runtime), Docker and Git. Python test dependencies and the npm lockfile are pinned. GPU and external adapter dependencies are optional and platform-specific.
 
 ## Evidence
 
@@ -67,4 +74,4 @@ Node.js 24.2.0, TypeScript via native type stripping, JavaScript ES modules, Pyt
 
 ## Contributing and demo recording
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [demo recording guide](docs/DEMO.md). A proposed MIT license is included for owner approval before publication.
+See [frontend architecture](docs/FRONTEND_ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [demo recording guide](docs/DEMO.md). A proposed MIT license is included for owner approval before publication.

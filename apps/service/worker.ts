@@ -574,7 +574,7 @@ async function api(request, env) {
   const calendarProject=path.match(/^\/api\/calendar-projects\/([a-z0-9-]+)$/)
   if(calendarProject&&method==='POST')return projectCalendar(db,env,calendarProject[1],body)
   if(path==='/api/telegram-projects'&&['GET','POST'].includes(method))return telegramProjects(db,env,method,body)
-  if(path==='/api/profile-mode'&&method==='GET')return {coreOnly,...(codeEnabled(env)?{projectCode:true}:{}),...(projectTelegramEnabled(env)?{projectTelegram:true}:{}),...(projectCalendarEnabled(env)?{projectCalendar:true}:{}),...(projectMailEnabled(env)?{projectMail:true}:{}),...(projectResearchEnabled(env)?{projectResearch:true}:{}),...(visualEnabled(env)?{projectVisual:true}:{}),...(coreOnly&&env.CLARA_P02_FILES==='1'?{projectFiles:true}:{})}
+  if(path==='/api/profile-mode'&&method==='GET')return {coreOnly,...(env.CLARA_DEMO==='1'?{demo:true}:{}),...(codeEnabled(env)?{projectCode:true}:{}),...(projectTelegramEnabled(env)?{projectTelegram:true}:{}),...(projectCalendarEnabled(env)?{projectCalendar:true}:{}),...(projectMailEnabled(env)?{projectMail:true}:{}),...(projectResearchEnabled(env)?{projectResearch:true}:{}),...(visualEnabled(env)?{projectVisual:true}:{}),...(coreOnly&&env.CLARA_P02_FILES==='1'?{projectFiles:true}:{})}
   if(env.LOCAL_SIM==='1'&&path==='/api/resources/recover'&&method==='POST'){
     requireValue(body.stopConfirmed===true,'Confirmá que el consumidor anterior se detuvo.',409)
     if(coreOnly)requireValue(body.lane==='inference'&&body.consumer==='agent'&&Array.isArray(body.telemetry?.models)&&

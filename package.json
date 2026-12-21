@@ -7,12 +7,38 @@
     "test": "node --disable-warning=ExperimentalWarning --test apps/service/service.test.ts apps/service/phase0.test.ts apps/service/workspaces.test.ts apps/service/gpu-process.test.ts",
     "demo": "node --disable-warning=ExperimentalWarning demo/start.mjs",
     "demo:smoke": "node --disable-warning=ExperimentalWarning demo/start.mjs --smoke",
-    "local:setup": "node demo/setup-local.mjs"
+    "local:setup": "node demo/setup-local.mjs",
+    "frontend:dev": "vite --config vite.config.ts --configLoader native",
+    "frontend:build": "tsc -p tsconfig.frontend.json && vite build --config vite.config.ts --configLoader native",
+    "frontend:test": "vitest run --config vitest.config.ts --configLoader native",
+    "frontend:lint": "eslint frontend/src",
+    "frontend:format": "prettier --write frontend/src",
+    "frontend:e2e": "playwright test"
   },
   "dependencies": {
-    "playwright-core": "1.65.2"
+    "@tanstack/react-query": "5.80.7",
+    "lucide-react": "0.468.0",
+    "playwright-core": "1.65.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-router-dom": "7.18.8",
+    "zod": "4.6.7"
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@testing-library/react": "16.2.0",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "eslint": "9.39.2",
+    "jsdom": "29.1.1",
+    "prettier": "3.5.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "7.3.8",
+    "vitest": "5.1.2"
   }
 }

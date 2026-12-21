@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {panelAssets} from '../apps/service/panel-assets.ts'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import worker from '../apps/service/worker.ts'
@@ -11,16 +11,9 @@ import {workspaces,workspaceAPI,claimProjectChat,finishProjectChat,advancePlans}
 // A self-contained in-memory demonstration. No production paths, network integrations or model calls.
 const port=Number(process.env.CLARA_DEMO_PORT??8797)
 const token=randomBytes(32).toString('hex')
-const panel=new URL('../apps/panel/',import.meta.url)
-const assetNames=new Set(['index.html','panel.js','markdown.js','video.js','style.css'])
 const db=new Store(sqlite())
-const env={DB:db.db,LOCAL_SIM:'1',CLARA_CORE_ONLY:'1',CLARA_STRICT_APPROVALS:'1',CLARA_OWNER_TOKEN:token,
- CLARA_AGENT_TOKEN:randomBytes(32).toString('hex'),ASSETS:{fetch(request){
-  const name=new URL(request.url).pathname.slice(1)||'index.html'
-  if(!assetNames.has(name))return new Response('Not found',{status:404})
-  const type=name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html'
-  return new Response(readFileSync(new URL(name,panel)),{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'}})
- }}}
+const env={DB:db.db,CLARA_DEMO:'1',LOCAL_SIM:'1',CLARA_CORE_ONLY:'1',CLARA_STRICT_APPROVALS:'1',CLARA_OWNER_TOKEN:token,
+ CLARA_AGENT_TOKEN:randomBytes(32).toString('hex'),ASSETS:panelAssets()}
 await workspaces(db)
 await workspaceAPI(db,env,'POST','northstar-goods/memory',{title:'Quarterly priority',text:'Fictional company: reduce packaging waste by 15%.'})
 await workspaceAPI(db,env,'POST','northstar-goods/objective',{title:'Pilot objective',text:'Compare three packaging suppliers with a fictional budget.'})
@@ -42,7 +35,8 @@ const interval=setInterval(async()=>{
   if(claimed.job){
    const {job,context}=claimed
    // Explicit fixture: demonstrates the same state transitions and scoped recall without claiming real inference.
-   if(job.purpose==='plan'||job.purpose==='replan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,error:'invalida'})
+   if(job.purpose==='plan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,proposal:{expected:'[DEMO FIXTURE] Human-reviewed outcome',steps:[{id:'review',title:'Review fictional objective and evidence',after:[]},{id:'verify',title:'Verify result with the owner',after:['review']}]}})
+   else if(job.purpose==='replan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,error:'invalida'})
    else await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,model:'demo-fixture',answer:'[DEMO FIXTURE — no LLM inference] Retrieved project memory: '+(context.memories.map(m=>m.text).join(' | ')||'No matching memory.')})
   }
  }finally{running=false}

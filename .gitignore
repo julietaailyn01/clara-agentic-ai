@@ -65,3 +65,8 @@ coverage/
 models/
 backups/
 restores/
+
+# Frontend generated outputs
+/test-results/
+/playwright-report/
+/frontend/dist/

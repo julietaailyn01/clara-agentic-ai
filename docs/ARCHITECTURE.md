@@ -2,7 +2,7 @@
 
 ## Boundaries
 
-`apps/service/worker.ts` dispatches authenticated API requests. `store.ts` wraps SQLite records keyed by scope, kind and ID. `workspaces.ts` validates project state and owns conversational memory and the persistent plan DAG. The panel is a static ES-module application with safe Markdown rendering and polling.
+`apps/service/worker.ts` dispatches authenticated API requests. `store.ts` wraps SQLite records keyed by scope, kind and ID. `workspaces.ts` validates project state and owns conversational memory and the persistent plan DAG. The primary panel is a React/TypeScript application built by Vite. Feature modules consume the existing API with project-scoped TanStack Query keys, validated forms and explicit capability gates. The former static panel remains available at /legacy for advanced existing adapter operations.
 
 `agent/clara_agent.py` claims bounded jobs, prepares context, requests local Ollama inference and returns results. `semantic_memory.py` reranks only candidates supplied by the current project. Context trimming removes older turns without deleting persistent knowledge. `approval.ts` hashes the canonical proposal (project, operation, destination and arguments) and consumes a single-use grant. `resources.ts`, `thermal.py`, `gpu_handoff.py` and `arranque_recursos.py` coordinate lease ownership, cooling and recovery. `code-projects.ts` implements job preparation, approval, cancellation and review. `ejecucion_aislada.py` and `verificar_sandbox.py` constrain the container; `programar_local.py` exports a patch and commit, leaving integration to a human.
 
