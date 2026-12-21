@@ -1,0 +1,18 @@
+{
+  "name": "clara-agentic-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning apps/service/local.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test apps/service/service.test.ts apps/service/phase0.test.ts apps/service/workspaces.test.ts apps/service/gpu-process.test.ts",
+    "demo": "node --disable-warning=ExperimentalWarning demo/start.mjs",
+    "demo:smoke": "node --disable-warning=ExperimentalWarning demo/start.mjs --smoke",
+    "local:setup": "node demo/setup-local.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

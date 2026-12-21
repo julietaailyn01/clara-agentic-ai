@@ -1,0 +1,77 @@
+const { app, core, action, constants } = require('photoshop')
+const fs = require('uxp').storage.localFileSystem
+const batch = async descriptors => {
+  const result = await action.batchPlay(descriptors.map(item => ({
+    _options: { dialogOptions: 'dontDisplay' }, ...item
+  })), {})
+  const error = result.find(item => item._obj === 'error')
+  if (error) throw new Error(error.message)
+}
+;await (async () => {
+  const folder = await fs.getEntryWithUrl('file:/' + job.folder)
+  const input = await folder.getEntry(job.revision ? 'base.psd' : 'referencia.jpg')
+  const [editable, preview, report] = await Promise.all([
+    folder.createFile('editable.psd', { overwrite: true }),
+    folder.createFile('revision.png', { overwrite: true }),
+    folder.createFile('photoshop.json', { overwrite: true })
+  ])
+  const steps = []
+  await core.executeAsModal(async () => {
+    const doc = await app.open(input)
+    try {
+      steps.push('Photoshop UXP · abrir ' + input.name)
+      if (!job.revision) {
+        const original = doc.activeLayers[0]
+        const product = await original.duplicate()
+        product.name = 'Termo · sujeto editable'
+        doc.activeLayers = [product]
+        await batch([{ _obj: 'autoCutout', sampleAllLayers: false }])
+        await batch([{
+          _obj:'make', new:{ _class:'channel' },
+          at:{ _ref:'channel', _enum:'channel', _value:'mask' },
+          using:{ _enum:'userMaskEnabled', _value:'revealSelection' }
+        }])
+        steps.push('Seleccionar sujeto · máscara de capa')
+        original.visible = false
+        const bg = await doc.createLayer({ name: 'Fondo tienda · blanco' })
+        doc.activeLayers = [bg]
+        await batch([
+          { _obj:'set', _target:[{ _ref:'channel', _property:'selection' }], to:{ _enum:'ordinal', _value:'allEnum' } },
+          { _obj:'fill', using:{ _enum:'fillContents', _value:'white' }, opacity:{ _unit:'percentUnit', _value:100 },
+            mode:{ _enum:'blendMode', _value:'normal' } },
+          { _obj:'set', _target:[{ _ref:'channel', _property:'selection' }], to:{ _enum:'ordinal', _value:'none' } }
+        ])
+        bg.move(product, constants.ElementPlacement.PLACEAFTER)
+        doc.activeLayers = [product]
+        const side = Math.max(doc.width, doc.height)
+        await doc.resizeCanvas(side, side, constants.AnchorPosition.MIDDLECENTER)
+        steps.push('Fondo blanco y encuadre cuadrado')
+      } else {
+        const direction = job.direction.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+        if (!/aire|margen|encuadre|aleja/.test(direction)) throw new Error('Revisión disponible: agregar aire o margen al encuadre.')
+        await doc.resizeCanvas(Math.round(doc.width * 1.15), Math.round(doc.height * 1.15), constants.AnchorPosition.MIDDLECENTER)
+        steps.push('Ampliar lienzo un 15 %')
+      }
+      let layer = doc.layers.find(item => item.name === 'Fondo tienda · blanco')
+      if (!layer) {
+        const product = doc.layers.find(item => item.name.startsWith('Termo'))
+        if (!product) throw new Error('No encontré la capa editable del termo.')
+        layer = await doc.createLayer({name:'Fondo tienda · blanco'})
+        layer.move(product, constants.ElementPlacement.PLACEAFTER)
+      }
+      doc.activeLayers = [layer]
+      await batch([
+        { _obj:'set', _target:[{ _ref:'channel', _property:'selection' }], to:{ _enum:'ordinal', _value:'allEnum' } },
+        { _obj:'fill', using:{ _enum:'fillContents', _value:'white' }, opacity:{ _unit:'percentUnit', _value:100 },
+          mode:{ _enum:'blendMode', _value:'normal' } },
+        { _obj:'set', _target:[{ _ref:'channel', _property:'selection' }], to:{ _enum:'ordinal', _value:'none' } }
+      ])
+      await doc.saveAs.psd(editable, {}, true)
+      await doc.saveAs.png(preview, {}, true)
+      steps.push('Guardar copia PSD con capas · Exportar PNG')
+      await report.write(JSON.stringify({width:doc.width,height:doc.height,layers:doc.layers.length,steps}))
+    } finally {
+      await doc.closeWithoutSaving()
+    }
+  }, {commandName:'Clara · retoque de producto'})
+})().catch(async error => { await app.showAlert('Clara: ' + error.message) })
