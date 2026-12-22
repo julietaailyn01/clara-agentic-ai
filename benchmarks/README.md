@@ -1,5 +1,7 @@
 # Historical model benchmarks
 
+English · [Español](README.es.md)
+
 These are observations from the earlier local evaluation on an RTX 3060 (12 GiB), RTX 3070 Ti (8 GiB), 64 GiB RAM. They are not new measurements or claims of general model accuracy. The evaluation used synthetic requests, strict output contracts and thermal monitoring. `historical/` contains an allowlisted projection of recorded JSONL fields (case ID, model, scoring, timings and token counts); prompts, answers, provider payloads and private runtime data are excluded.
 
 | Model | General shared (22) | New scenarios (9) | Advanced (12) | Expression coding (30) |

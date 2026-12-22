@@ -13,7 +13,8 @@
     "frontend:test": "vitest run --config vitest.config.ts --configLoader native",
     "frontend:lint": "eslint frontend/src",
     "frontend:format": "prettier --write frontend/src",
-    "frontend:e2e": "playwright test"
+    "frontend:e2e": "playwright test",
+    "demo:record": "node --disable-warning=ExperimentalWarning tools/record-demo.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.80.7",

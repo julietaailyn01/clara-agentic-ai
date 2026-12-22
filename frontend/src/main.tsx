@@ -61,7 +61,7 @@ function SignIn() {
         <span>
           clara<span className="brand-dot">.</span>
         </span>
-        <small>AGENT OPERATIONS</small>
+        <small>{t('AGENT OPERATIONS', 'OPERACIONES DE AGENTES')}</small>
       </div>
       <div className="login-card">
         <span className="eyebrow">{t('Secure local session', 'Sesión local segura')}</span>
@@ -110,10 +110,7 @@ function SignIn() {
           )}
         </form>
         <p className="subtle">
-          {t(
-            'Local connection · No account required',
-            'Conexión local · Sin cuenta requerida',
-          )}
+          {t('Local connection · No account required', 'Conexión local · Sin cuenta requerida')}
         </p>
       </div>
     </main>
@@ -143,7 +140,7 @@ function Shell({ dark, setDark }: { dark: boolean; setDark: (v: boolean) => void
             <b>
               clara<span className="brand-dot">.</span>
             </b>
-            <small>Agent operations</small>
+            <small>{t('Agent operations', 'Operaciones de agentes')}</small>
           </div>
           <button
             className="icon-button close-mobile"

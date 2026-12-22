@@ -17,6 +17,11 @@ export function Badge({ state }: { state: string }) {
     blocked: t('Blocked', 'Bloqueado'),
     archived: t('Archived', 'Archivado'),
     approved: t('Approved', 'Aprobado'),
+    accepted: t('Accepted', 'Aceptado'),
+    draft: t('Draft', 'Borrador'),
+    queued: t('Queued', 'En cola'),
+    reviewed: t('Reviewed', 'Revisado'),
+    cancelling: t('Cancelling', 'Cancelando'),
     used: t('Used', 'Utilizado'),
   };
   return (

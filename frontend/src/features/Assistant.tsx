@@ -52,7 +52,19 @@ export function Assistant() {
                             : t('Waiting for the agent…', 'Esperando al agente…')}
                         </p>
                       )}
-                      {row.actionStatus && <small>{row.actionStatus.replaceAll('_', ' ')}</small>}
+                      {row.actionStatus && (
+                        <small>
+                          {(
+                            {
+                              not_executed: t('No tool execution', 'Sin ejecución de herramientas'),
+                              completed: t('Action verified', 'Acción verificada'),
+                              failed: t('Action failed', 'Acción fallida'),
+                              pending: t('Action pending', 'Acción pendiente'),
+                              not_authorized: t('Not authorized', 'No autorizada'),
+                            } as Record<string, string>
+                          )[row.actionStatus] ?? row.actionStatus}
+                        </small>
+                      )}
                     </div>
                   </div>
                 </div>

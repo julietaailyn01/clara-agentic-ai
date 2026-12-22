@@ -10,14 +10,16 @@ import {workspaces,workspaceAPI,claimProjectChat,finishProjectChat,advancePlans}
 
 // A self-contained in-memory demonstration. No production paths, network integrations or model calls.
 const port=Number(process.env.CLARA_DEMO_PORT??8797)
+const spanish=process.env.CLARA_DEMO_LANGUAGE==='es'
+const text=(en,es)=>spanish?es:en
 const token=randomBytes(32).toString('hex')
 const db=new Store(sqlite())
 const env={DB:db.db,CLARA_DEMO:'1',LOCAL_SIM:'1',CLARA_CORE_ONLY:'1',CLARA_STRICT_APPROVALS:'1',CLARA_OWNER_TOKEN:token,
  CLARA_AGENT_TOKEN:randomBytes(32).toString('hex'),ASSETS:panelAssets()}
 await workspaces(db)
-await workspaceAPI(db,env,'POST','northstar-goods/memory',{title:'Quarterly priority',text:'Fictional company: reduce packaging waste by 15%.'})
-await workspaceAPI(db,env,'POST','northstar-goods/objective',{title:'Pilot objective',text:'Compare three packaging suppliers with a fictional budget.'})
-await workspaceAPI(db,env,'POST','northstar-goods/plan',{objective:'Find unit economics',expected:'A verified calculation',priority:6,autonomous:true,steps:[{id:'unit-cost',title:'Compute unit cost',after:[],tool:'calculate',args:{op:'divide',a:120,b:4}}]})
+await workspaceAPI(db,env,'POST','northstar-goods/memory',{title:text('Quarterly priority','Prioridad trimestral'),text:text('Fictional company: reduce packaging waste by 15%.','Empresa ficticia: reducir los residuos de embalaje un 15 %.')})
+await workspaceAPI(db,env,'POST','northstar-goods/objective',{title:text('Pilot objective','Objetivo piloto'),text:text('Compare three packaging suppliers with a fictional budget.','Comparar tres proveedores de embalaje con un presupuesto ficticio.')})
+await workspaceAPI(db,env,'POST','northstar-goods/plan',{objective:text('Find unit economics','Calcular el costo unitario'),expected:text('A verified calculation','Un cálculo verificado'),priority:6,autonomous:true,steps:[{id:'unit-cost',title:text('Compute unit cost','Calcular costo por unidad'),after:[],tool:'calculate',args:{op:'divide',a:120,b:4}}]})
 const server=createServer(async(req,res)=>{
  try{
   const chunks=[];let bytes=0
@@ -35,9 +37,9 @@ const interval=setInterval(async()=>{
   if(claimed.job){
    const {job,context}=claimed
    // Explicit fixture: demonstrates the same state transitions and scoped recall without claiming real inference.
-   if(job.purpose==='plan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,proposal:{expected:'[DEMO FIXTURE] Human-reviewed outcome',steps:[{id:'review',title:'Review fictional objective and evidence',after:[]},{id:'verify',title:'Verify result with the owner',after:['review']}]}})
+   if(job.purpose==='plan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,proposal:{expected:text('[DEMO FIXTURE] Human-reviewed outcome','[DEMO SIMULADA] Resultado revisado por una persona'),steps:[{id:'review',title:text('Review fictional objective and evidence','Revisar objetivo ficticio y evidencia'),after:[]},{id:'verify',title:text('Verify result with the owner','Verificar el resultado con la persona responsable'),after:['review']}]}})
    else if(job.purpose==='replan')await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,error:'invalida'})
-   else await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,model:'demo-fixture',answer:'[DEMO FIXTURE — no LLM inference] Retrieved project memory: '+(context.memories.map(m=>m.text).join(' | ')||'No matching memory.')})
+   else await finishProjectChat(db,{project:job.project,id:job.id,lease:job.lease,model:'demo-fixture',answer:text('[DEMO FIXTURE — no LLM inference] Retrieved project memory: ','[DEMO SIMULADA — sin inferencia LLM] Memoria recuperada del espacio: ')+(context.memories.map(m=>m.text).join(' | ')||text('No matching memory.','Sin recuerdos coincidentes.'))})
   }
  }finally{running=false}
 },500)
@@ -54,7 +56,7 @@ if(process.argv.includes('--smoke')){
   assert.equal(created.status,200)
   let row
   for(let i=0;i<10;i++){await new Promise(resolve=>setTimeout(resolve,250));row=(await get('workspaces/northstar-goods/chat')).at(-1);if(row?.status==='done')break}
-  assert.equal(row.status,'done');assert.match(row.answer,/DEMO FIXTURE/);assert.match(row.answer,/packaging waste/)
+  assert.equal(row.status,'done');assert.match(row.answer,spanish?/DEMO SIMULADA/:/DEMO FIXTURE/);assert.match(row.answer,spanish?/residuos de embalaje/:/packaging waste/)
   const plan=(await get('workspaces/northstar-goods/plan'))[0];assert.equal(plan.steps[0].state,'done')
   console.log('Demo smoke passed: panel, authentication, fictional records and project isolation.')
  }finally{clearInterval(interval);server.closeAllConnections();server.close()}
