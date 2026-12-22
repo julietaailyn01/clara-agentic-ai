@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:03,667
+CLARA | Local agentic AI platform
+Demo with fictional data and simulated inference.
+
+2
+00:00:03,667 --> 00:00:07,333
+The overview reads actual application records.
+A local arithmetic workflow has already completed.
+
+3
+00:00:07,333 --> 00:00:11,167
+Memory is stored inside each workspace.
+Recall uses the real project-scoped API.
+
+4
+00:00:11,167 --> 00:00:19,167
+The assistant retrieves project memory.
+This reply is a fixture, not a live LLM response.
+
+5
+00:00:19,167 --> 00:00:23,000
+Switching workspaces isolates saved knowledge.
+No records cross the project boundary.
+
+6
+00:00:23,000 --> 00:00:28,000
+Request a draft workflow in natural language.
+The demo produces an explicitly labeled fixture.
+
+7
+00:00:28,000 --> 00:00:33,333
+Human-in-the-loop: review the exact steps
+and approve the draft before execution.
+
+8
+00:00:33,333 --> 00:00:38,167
+Steps depend on previous work.
+A human records evidence to verify completion.
+
+9
+00:00:38,167 --> 00:00:43,833
+The audit trail reflects recorded operations.
+The demo reports unavailable GPU telemetry honestly.
+
+10
+00:00:43,833 --> 00:00:48,167
+CLARA separates intelligence, authorization and execution.
+Coding requires an authorized repository and isolated runtime.

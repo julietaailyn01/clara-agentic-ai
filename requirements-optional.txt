@@ -1,4 +1,4 @@
 -r requirements.txt
 numpy==2.2.6
-Pillow==12.3.0
+Pillow==13.0.0
 # Optional PDF, speech packages and models have separate installation and license requirements.

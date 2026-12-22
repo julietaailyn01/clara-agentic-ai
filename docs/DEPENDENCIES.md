@@ -3,14 +3,14 @@
 | Component | Version / basis | License evidence |
 |---|---|---|
 | Playwright Core | 1.65.2, package-lock | Apache-2.0 |
-| cryptography | 45.0.3, installed wheel metadata | Apache-2.0 OR BSD-3-Clause |
+| cryptography | 50.0.0, installed wheel metadata | Apache-2.0 OR BSD-3-Clause |
 | psutil | 7.0.0, installed wheel metadata | BSD-3-Clause |
-| cffi | 1.17.1, installed package metadata | Verify bundled notices when redistributing |
-| pycparser | 2.22, installed package metadata | Verify bundled notices when redistributing |
+| cffi | 2.0.0, installed package metadata | MIT |
+| pycparser | 2.22, installed package metadata | BSD-3-Clause |
 | NumPy | 2.2.6, installed wheel metadata | BSD-style project license; wheels contain additional notices |
-| Pillow | 12.3.0, installed wheel metadata | MIT-CMU |
+| Pillow | 13.0.0, installed wheel metadata | MIT-CMU |
 
-No dependency binaries, browser bundles, Docker image layers, datasets, model weights or voice assets are included. External services and optional tools are referenced by adapter code only. Their terms and model/voice-specific licenses must be checked independently before redistribution or commercial use. The original code license is proposed pending owner acceptance. Reproducible npm and core Python manifests are provided; optional speech and document dependencies require environment-specific qualification.
+No dependency binaries, browser bundles, Docker image layers, datasets, model weights or voice assets are included. External services and optional tools are referenced by adapter code only. Their terms and model/voice-specific licenses must be checked independently before redistribution or commercial use. The original code is licensed under MIT with owner approval. Reproducible npm and core Python manifests are provided; optional speech and document dependencies require environment-specific qualification.
 
 ## Frontend dependencies (installed metadata)
 
@@ -36,4 +36,4 @@ No dependency binaries, browser bundles, Docker image layers, datasets, model we
 | vite | 7.3.8 | MIT |
 | vitest | 5.1.2 | MIT |
 
-The final npm audit reported zero advisories at the time of the local check. Python vulnerability audit remains pending.
+The npm audit and Python core dependency audit reported zero vulnerabilities. The optional Pillow 13.0.0 dependency has one unresolved advisory, GHSA-rr9w-vmjp-9cg9 (ImageMath integer division/modulo crash). No fixed version was reported. This API is not used by Clara; its optional image paths import PIL.Image only. CI audits optional dependencies with an explicit exception for this single advisory; the lack of a fix is tracked, and the exception must be removed when patched. The core installation does not include Pillow.

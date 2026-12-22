@@ -1,0 +1,49 @@
+1
+00:00:00,000 --> 00:00:03,667
+CLARA | Plataforma local de IA agéntica
+Demo con datos ficticios e inferencia simulada.
+
+2
+00:00:03,667 --> 00:00:07,333
+El resumen consulta registros reales de la aplicación.
+Un flujo de cálculo local ya está completado.
+
+3
+00:00:07,333 --> 00:00:11,167
+La memoria pertenece a cada espacio.
+La búsqueda usa la API real con aislamiento por proyecto.
+
+4
+00:00:11,167 --> 00:00:19,167
+El asistente recupera memoria del proyecto.
+Esta respuesta es simulada, sin inferencia LLM en vivo.
+
+5
+00:00:19,167 --> 00:00:23,000
+Cambiar de espacio mantiene los recuerdos aislados.
+Los registros no cruzan los límites del proyecto.
+
+6
+00:00:23,000 --> 00:00:28,167
+Solicitamos un borrador de flujo en lenguaje natural.
+La demo produce un resultado explícitamente simulado.
+
+7
+00:00:28,167 --> 00:00:33,500
+Revisión humana: se evalúan los pasos exactos
+y se aprueba el borrador antes de ejecutar.
+
+8
+00:00:33,500 --> 00:00:38,333
+Los pasos tienen dependencias.
+Una persona registra evidencia y verifica el avance.
+
+9
+00:00:38,333 --> 00:00:44,000
+La auditoría refleja operaciones registradas.
+La demo informa que no hay telemetría GPU disponible.
+
+10
+00:00:44,000 --> 00:00:48,333
+CLARA separa inteligencia, autorización y ejecución.
+Programar requiere un repositorio autorizado y aislamiento.

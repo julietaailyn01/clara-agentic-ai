@@ -25,6 +25,8 @@ npm run demo
 
 ![Resumen de Clara en español](docs/images/overview-es.png)
 
+[Ver la demo en español](docs/media/clara-demo-es.mp4) · [Ver las 10 capturas](docs/GALLERY.es.md)
+
 ## Arquitectura
 
 ```mermaid
@@ -90,4 +92,4 @@ python -B -m unittest discover -s agent
 
 La captura automática de los dos videos utiliza Playwright y FFmpeg. Los videos muestran las operaciones reales de la demo, con subtítulos localizados y sin grabación manual. Consultá la [guía de generación](docs/DEMO.es.md) para producir los archivos.
 
-[Arquitectura](docs/ARCHITECTURE.md) · [Frontend](docs/FRONTEND_ARCHITECTURE.md) · [Seguridad](SECURITY.md) · [Contribuciones](CONTRIBUTING.md). La licencia MIT permanece como propuesta hasta la aprobación de la persona titular de los derechos.
+[Arquitectura](docs/ARCHITECTURE.md) · [Frontend](docs/FRONTEND_ARCHITECTURE.md) · [Seguridad](SECURITY.md) · [Contribuciones](CONTRIBUTING.md). El código original del proyecto se distribuye bajo MIT; las dependencias conservan sus propias licencias.
